@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MinimalAPI.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/usuarios")]
 public class UsuarioController : ControllerBase
 {
     private readonly UsuarioService _usuarioService;
@@ -57,8 +57,8 @@ public class UsuarioController : ControllerBase
         }
     }
 
-    [HttpPost("{idrol}")]
-    public ActionResult RegistrarUsuario(byte idrol,RegistroUsuarioRequest request)
+    [HttpPost]
+    public ActionResult RegistrarUsuario(Usuario request)
     {
         try
         {
@@ -69,7 +69,7 @@ public class UsuarioController : ControllerBase
                 Apellido = request.Apellido,
                 Email = request.Email,
                 FechaNacimiento = request.FechaNacimiento,
-                IdRol = idrol,
+                IdRol = request.IdRol,
                 PasswordHash = "temp",
                 
             };

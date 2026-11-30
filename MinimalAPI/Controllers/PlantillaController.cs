@@ -8,7 +8,7 @@ using MinimalAPI.Services;
 namespace MinimalAPI.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/usuarios/")]
 public class PlantillaController : ControllerBase
 {
     private readonly PlantillaService _plantillaService;
@@ -46,7 +46,7 @@ public class PlantillaController : ControllerBase
         
     }
 
-    [HttpGet("{id}/usuario")]
+    [HttpGet("{id}/plantillas")]
     public ActionResult<IEnumerable<Plantilla>> ObtenerPlantillasDelUsuario(short id)
     {
         try
@@ -64,14 +64,14 @@ public class PlantillaController : ControllerBase
         }
     }
 
-    [HttpPost("{idUsuario}")]
-    public ActionResult AgregarPlantilla(short idUsuario, RegistroPlantillaRequest request)
+    [HttpPost("{usuarioId}/plantillas")]
+    public ActionResult AgregarPlantilla(short usuarioId, RegistroPlantillaRequest request)
     {
         try
         {
             var plantilla = new Plantilla
             {
-                IdUsuario = idUsuario,
+                IdUsuario = usuarioId,
                 Nombre = request.Nombre,
                 
                 
@@ -148,15 +148,15 @@ public class PlantillaController : ControllerBase
 
         //---------------------PlantillaJugador--------------------
 
-   [HttpPost("{idPlantilla}/agregar-jugador/{idjugador}")]
-public ActionResult AgregarJugadorAPlantilla(int idPlantilla,short idjugador,[FromBody] AgregarJugadorPlantillaRequest request)
+   [HttpPost("/api/plantillas/{plantillaId}/jugadores")]
+public ActionResult AgregarJugadorAPlantilla(int plantillaId, AgregarJugadorPlantillaRequest request)
 {
     try
     {
         // Llamas al servicio pasando únicamente el objeto request (o sus propiedades)
-        _plantillaService.AgregarJugadorAPlantilla(idPlantilla, idjugador, request.EsTitular);
+        _plantillaService.AgregarJugadorAPlantilla(plantillaId, request.futbolistaId, request.EsTitular);
         
-        return CreatedAtAction(nameof(ObtenerPlantillaPorId), new { id = idPlantilla }, null);
+        return CreatedAtAction(nameof(ObtenerPlantillaPorId), new { id = plantillaId }, null);
     }
     catch (ArgumentException ex)
     {

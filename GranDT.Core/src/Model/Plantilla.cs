@@ -29,7 +29,7 @@ public class RegistroPlantillaRequest
 
 public class AgregarJugadorPlantillaRequest
 {
-    
+    public short futbolistaId {get;set;}
     public bool EsTitular { get; set; }
 }
 

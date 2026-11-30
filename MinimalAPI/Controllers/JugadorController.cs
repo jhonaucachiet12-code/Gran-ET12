@@ -8,7 +8,7 @@ using MinimalAPI.Services;
 namespace MinimalAPI.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/futbolistas")]
 public class JugadorController : ControllerBase
 {
     private readonly JugadorService _jugadorService;
@@ -44,15 +44,15 @@ public class JugadorController : ControllerBase
         
     }
     
-    [HttpPost("{idEquipo}/{idPosicion}")]
-    public ActionResult AgregarJugador(byte idEquipo ,byte idPosicion, RegistroJugadorRequest request)
+    [HttpPost]
+    public ActionResult AgregarJugador(Jugador request)
     {
         try
         {
             var jugador = new Jugador
             {
-                IdEquipo = idEquipo,
-                IdPosicion = idPosicion,
+                IdEquipo = request.IdEquipo,
+                IdPosicion = request.IdPosicion,
                 Nombre = request.Nombre,
                 Apellido = request.Apellido,
                 Apodo = request.Apodo,
@@ -77,9 +77,9 @@ public class JugadorController : ControllerBase
         }
     }
 
-    [HttpPut("{id}/{idEquipo}/{idPosicion}")]
+    [HttpPut("{id}")]
     
-    public ActionResult ActualizarJugador(short id,byte idEquipo ,byte idPosicion, RegistroJugadorRequest request)
+    public ActionResult ActualizarJugador(short id, Jugador request)
     {
         
 
@@ -88,8 +88,8 @@ public class JugadorController : ControllerBase
             var jugador = new Jugador
             {
                 IdJugador = id,
-                IdEquipo = idEquipo,
-                IdPosicion = idPosicion,
+                IdEquipo = request.IdEquipo,
+                IdPosicion = request.IdPosicion,
                 Nombre = request.Nombre,
                 Apellido = request.Apellido,
                 Apodo = request.Apodo,

@@ -7,7 +7,7 @@ using MinimalAPI.Services;
 namespace MinimalAPI.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/futbolistas/")]
 public class PuntuacionController : ControllerBase
 {
     private readonly PuntuacionService _puntuacionService;
@@ -65,15 +65,15 @@ public class PuntuacionController : ControllerBase
         
     }
 
-    [HttpPost("{id}/{Fecha}")]
-    public ActionResult AgregarPuntuacion (short id, byte Fecha, RegistroPuntuacionesRequest request)
+    [HttpPost("{futbolistaId}/puntuaciones")]
+    public ActionResult AgregarPuntuacion (short futbolistaId, Puntuacion request)
     {
         try
         {
             var puntuacion = new Puntuacion
             {
-                IdJugador = id,
-                Fecha = Fecha,
+                IdJugador = futbolistaId,
+                Fecha = request.Fecha,
                 Puntuaciones = request.Puntuaciones
             };
             _puntuacionService.AgregarPuntuacion(puntuacion);

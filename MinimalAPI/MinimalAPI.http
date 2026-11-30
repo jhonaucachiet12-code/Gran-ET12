@@ -1,6 +1,553 @@
-@MinimalAPI_HostAddress = http://localhost:5116
+###############################################################################
+# Pruebas de la API - Fantasy Fútbol
+# Formato: REST Client (VS Code) / HTTP Client (JetBrains)
+###############################################################################
 
-GET {{MinimalAPI_HostAddress}}/weatherforecast/
+@baseUrl = https://localhost:5116
+@contentType = application/json
+
+
+###############################################################################
+# 1. Listar equipos
+###############################################################################
+
+### 1.1 Listar equipos → 200
+# Se espera: lista de equipos y código 200
+GET {{baseUrl}}/api/quipos
 Accept: application/json
 
-###
+# Respuesta esperada: 200 OK
+# [
+#   { "idEquipo": 2, "nombre": "Barcelona" },
+#   { "idEquipo": 1, "nombre": "Boca Juniors" },
+#   { "idEquipo": 3, "nombre": "Real Madrid" }
+# ]
+
+
+###############################################################################
+# 2. Listar futbolistas
+###############################################################################
+
+### 2.1 Listar futbolistas → 200
+# Se espera: lista de futbolistas con equipo y cotización
+GET {{baseUrl}}/api/futbolistas
+Accept: application/json
+
+# Respuesta esperada: 200 OK
+# [
+#   {
+#     "idJugador": 1, "idPosicion": 4, "idEquipo": 1,
+#     "nombre": "Karim", "apellido": "Benzema", "apodo": "KB9",
+#     "nacimiento": "1987-12-19T00:00:00", "cotización": 50.00,
+#     "posicion": { "idPosicion": 4, "nombre": "Delantero" },
+#     "equipo":   { "idEquipo": 1, "nombre": "Boca Juniors" }
+#   },
+#   {
+#     "idJugador": 2, "idPosicion": 4, "idEquipo": 2,
+#     "nombre": "Robert", "apellido": "Lewandowski", "apodo": "Lewy",
+#     "nacimiento": "1988-08-21T00:00:00", "cotización": 60.00,
+#     "posicion": { "idPosicion": 4, "nombre": "Delantero" },
+#     "equipo":   { "idEquipo": 2, "nombre": "Barcelona" }
+#   },
+#   {
+#     "idJugador": 3, "idPosicion": 3, "idEquipo": 1,
+#     "nombre": "Luka", "apellido": "Modric", "apodo": "Lukita",
+#     "nacimiento": "1985-09-09T00:00:00", "cotización": 40.00,
+#     "posicion": { "idPosicion": 3, "nombre": "Mediocampista" },
+#     "equipo":   { "idEquipo": 1, "nombre": "Boca Juniors" }
+#   }
+# ]
+
+
+###############################################################################
+# 3. Crear futbolista
+###############################################################################
+
+### 3.1 Crear futbolista → 201
+# Se espera: futbolista creado sin errores
+POST {{baseUrl}}/api/futbolistas
+Content-Type: {{contentType}}
+
+{
+  "idPosicion": 4,
+  "idEquipo": 1,
+  "nombre": "Alan",
+  "apellido": "Godoy",
+  "apodo": "cuca",
+  "nacimiento": "1990-01-01T00:00:00",
+  "cotización": 100000
+}
+
+# Respuesta esperada: 201 Created
+# {
+#   "idJugador": 4, "idPosicion": 4, "idEquipo": 1,
+#   "nombre": "Alan", "apellido": "Godoy", "apodo": "cuca",
+#   "nacimiento": "1990-01-01T00:00:00", "cotización": 100000,
+#   "posicion": null, "equipo": null
+# }
+
+
+### 3.2 Crear futbolista con nombre vacío → 400
+# Se espera: 400, dato inválido
+POST {{baseUrl}}/api/futbolistas
+Content-Type: {{contentType}}
+
+{
+  "idPosicion": 4,
+  "idEquipo": 1,
+  "nombre": "",
+  "apellido": "Godoy",
+  "apodo": "cuca",
+  "nacimiento": "1990-01-01T00:00:00",
+  "cotización": 100000
+}
+
+# Respuesta esperada: 400 Bad Request
+# El nombre del jugador es obligatorio. (Parameter 'jugador')
+
+
+### 3.3 Crear futbolista duplicado → 409
+# Se espera: 409, datos duplicados
+# NOTA: Este escenario no estaba contemplado originalmente, porque se asumió
+# que (aunque improbable) podía existir un jugador con los mismos datos,
+# salvo el id, que es autoincremental.
+POST {{baseUrl}}/api/futbolistas
+Content-Type: {{contentType}}
+
+{
+  "idPosicion": 4,
+  "idEquipo": 1,
+  "nombre": "Alan",
+  "apellido": "Godoy",
+  "apodo": "cuca",
+  "nacimiento": "1990-01-01T00:00:00",
+  "cotización": 100000
+}
+
+# Respuesta esperada: 409 Conflict
+# no se puede agregar un jugador que ya existe
+
+
+###############################################################################
+# 4. Actualizar futbolista
+# NOTA: se usa un DTO para actualizar el jugador
+###############################################################################
+
+### 4.1 Actualizar equipo y cotización → 204
+# Se espera: futbolista con equipo y cotización actualizados
+PUT {{baseUrl}}/api/futbolistas/4
+Content-Type: {{contentType}}
+
+{
+  "idJugador": 4,
+  "idPosicion": 4,
+  "idEquipo": 2,
+  "nombre": "Alan",
+  "apellido": "Godoy",
+  "apodo": "cuca",
+  "nacimiento": "1990-01-01T00:00:00",
+  "cotización": 1000000.00,
+  "posicion": { "idPosicion": 4, "nombre": "Delantero" },
+  "equipo":   { "idEquipo": 1, "nombre": "Boca Juniors" }
+}
+
+# Respuesta esperada: 204 No Content (sin cuerpo)
+
+
+### 4.1b Verificar actualización → 200
+# NOTA: el PUT no devuelve datos; el resultado se verifica con este GET.
+GET {{baseUrl}}/api/futbolistas/4
+Accept: application/json
+
+# Respuesta esperada: 200 OK
+# {
+#   "idJugador": 4, "idPosicion": 4, "idEquipo": 2,
+#   "nombre": "Alan", "apellido": "Godoy", "apodo": "cuca",
+#   "nacimiento": "1990-01-01T00:00:00", "cotización": 1000000.00,
+#   "posicion": { "idPosicion": 4, "nombre": "Delantero" },
+#   "equipo":   { "idEquipo": 2, "nombre": "Barcelona" }
+# }
+
+
+### 4.2 Actualizar con nombre vacío → 400
+PUT {{baseUrl}}/api/futbolistas/4
+Content-Type: {{contentType}}
+
+{
+  "idJugador": 4,
+  "idPosicion": 4,
+  "idEquipo": 2,
+  "nombre": "",
+  "apellido": "Godoy",
+  "apodo": "cuca",
+  "nacimiento": "1990-01-01T00:00:00",
+  "cotización": 1000000.00,
+  "posicion": { "idPosicion": 4, "nombre": "Delantero" },
+  "equipo":   { "idEquipo": 2, "nombre": "Barcelona" }
+}
+
+# Respuesta esperada: 400 Bad Request
+# El nombre del jugador es obligatorio. (Parameter 'jugador')
+
+
+### 4.3 Actualizar futbolista inexistente → 404
+PUT {{baseUrl}}/api/futbolistas/9999
+Content-Type: {{contentType}}
+
+{
+  "idPosicion": 4,
+  "idEquipo": 1,
+  "nombre": "Karim",
+  "apellido": "Benzema",
+  "apodo": "KB9",
+  "nacimiento": "1987-12-19T00:00:00",
+  "cotización": 50.00
+}
+
+# Respuesta esperada: 404 Not Found
+# {
+#   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+#   "title": "Not Found",
+#   "status": 404,
+#   "traceId": "00-182ac791903b681ac4a705239fd12378-b25c4e316f807bf1-00"
+# }
+
+
+###############################################################################
+# 5. Crear usuario
+###############################################################################
+
+### 5.1 Crear usuario → 201
+# Se espera: usuario creado sin exponer su contraseña
+POST {{baseUrl}}/api/usuarios
+Content-Type: {{contentType}}
+
+{
+  "nombre": "david",
+  "apellido": "jira",
+  "email": "ff@d.22",
+  "fechaNacimiento": "1990-01-01T00:00:00",
+  "idRol": 1,
+  "passwordHash": "123456789"
+}
+
+# Respuesta obtenida: 201 Created
+# {
+#   "idUsuario": 45,
+#   "nombre": "david", "apellido": "jira", "email": "ff@d.22",
+#   "fechaNacimiento": "1990-01-01T00:00:00",
+#   "passwordHash": "$2a$11$yLCZ9NP2lVKg65iS932Yi.EE0NJ1/IMvEj2pwzKjdNdCeFj.c7t/.",
+#   "idRol": 1,
+#   "roles": { "idRol": 0, "nombre": "" }
+# }
+# OBSERVACIÓN: la respuesta incluye "passwordHash", lo que contradice
+# el resultado esperado ("sin exponer su contraseña").
+
+
+### 5.2 Crear usuario con nombre vacío → 400
+POST {{baseUrl}}/api/usuarios
+Content-Type: {{contentType}}
+
+{
+  "nombre": "",
+  "apellido": "jira",
+  "email": "ff@d.224",
+  "fechaNacimiento": "1990-01-01T00:00:00",
+  "idRol": 1,
+  "passwordHash": "123456789"
+}
+
+# Respuesta esperada: 400 Bad Request
+# El nombre del usuario es obligatorio. (Parameter 'usuario')
+
+
+### 5.3 Crear usuario con email duplicado → 409
+POST {{baseUrl}}/api/usuarios
+Content-Type: {{contentType}}
+
+{
+  "nombre": "david",
+  "apellido": "jira",
+  "email": "ff@d.22",
+  "fechaNacimiento": "1990-01-01T00:00:00",
+  "idRol": 1,
+  "passwordHash": "123456789"
+}
+
+# Respuesta esperada: 409 Conflict
+# El email ya está en uso.
+
+
+###############################################################################
+# 6. Cargar puntuación de un futbolista
+# NOTA: en el documento original figuraba "GET /api/equipos", pero los casos
+# envían un cuerpo con fecha y puntuación sobre un jugador. Se asume la ruta
+# POST /api/futbolistas/{id}/puntuaciones — ajustar a la ruta real.
+###############################################################################
+
+### 6.1 Cargar puntuación → 201
+POST {{baseUrl}}/api/futbolistas/3/puntuaciones
+Content-Type: {{contentType}}
+
+{
+  "fecha": 4,
+  "puntuaciones": 9
+}
+
+# Respuesta esperada: (código no registrado en el documento original)
+# {
+#   "idJugador": 3,
+#   "fecha": 4,
+#   "puntuaciones": 9,
+#   "jugador": null
+# }
+
+
+### 6.2 Puntuación fuera de rango → 400
+POST {{baseUrl}}/api/futbolistas/3/puntuaciones
+Content-Type: {{contentType}}
+
+{
+  "fecha": 8,
+  "puntuaciones": 100
+}
+
+# Respuesta esperada: 400 Bad Request
+# Puntuaciones (Parameter 'La puntuación debe estar entre 0,00 y 10,00.')
+
+
+### 6.3 Jugador inexistente → 404
+POST {{baseUrl}}/api/futbolistas/999/puntuaciones
+Content-Type: {{contentType}}
+
+{
+  "fecha": 1,
+  "puntuaciones": 1
+}
+
+# Respuesta esperada: 404 Not Found
+# No existe un jugador con ese identificador.
+
+
+### 6.4 Puntuación duplicada (mismo jugador y fecha) → 409
+POST {{baseUrl}}/api/futbolistas/2/puntuaciones
+Content-Type: {{contentType}}
+
+{
+  "idJugador": 2,
+  "fecha": 3,
+  "puntuaciones": 1
+}
+
+# Respuesta esperada: 409 Conflict
+# Ya existe una puntuación para ese jugador y esa fecha.
+
+
+###############################################################################
+# 7. Listar plantillas de un usuario
+###############################################################################
+
+### 7.1 Listar plantillas del usuario 1 → 200
+GET {{baseUrl}}/api/usuarios/1/plantillas
+Accept: application/json
+
+# Respuesta esperada: 200 OK
+# [
+#   {
+#     "idPlantilla": 5, "idUsuario": 1, "nombre": "Mi Equipo Ideal",
+#     "presupuesto": 200.00, "cantidadJugadores": 0,
+#     "jugadoresTitulares": [], "jugadoresSuplentes": [],
+#     "usuario": {
+#       "idUsuario": 1, "nombre": "Carlos", "apellido": "Gómez",
+#       "email": "carlos@email.com", "fechaNacimiento": "1995-05-12T00:00:00",
+#       "passwordHash": "hash_ejemplo", "idRol": 2, "roles": null
+#     }
+#   },
+#   {
+#     "idPlantilla": 22, "idUsuario": 1, "nombre": "MRD",
+#     "presupuesto": 1.00, "cantidadJugadores": 0,
+#     "jugadoresTitulares": [], "jugadoresSuplentes": [],
+#     "usuario": { ...mismo usuario... }
+#   },
+#   {
+#     "idPlantilla": 47, "idUsuario": 1, "nombre": "da",
+#     "presupuesto": 9000000.00, "cantidadJugadores": 0,
+#     "jugadoresTitulares": [], "jugadoresSuplentes": [],
+#     "usuario": { ...mismo usuario... }
+#   }
+# ]
+
+
+### 7.2 Usuario inexistente → 404
+GET {{baseUrl}}/api/usuarios/2/plantillas
+Accept: application/json
+
+# Respuesta esperada: 404 Not Found
+# No existe un usuario con ese identificador.
+
+
+###############################################################################
+# 8. Crear plantilla para un usuario
+###############################################################################
+
+### 8.1 Crear plantilla → 201
+POST {{baseUrl}}/api/usuarios/1/plantillas
+Content-Type: {{contentType}}
+
+{
+  "nombre": "equipo2"
+}
+
+# Respuesta esperada: 201 Created
+# {
+#   "idPlantilla": 88, "idUsuario": 1, "nombre": "equipo2",
+#   "presupuesto": 9000000, "cantidadJugadores": 0,
+#   "jugadoresTitulares": [], "jugadoresSuplentes": [],
+#   "usuario": null
+# }
+
+
+### 8.2 Crear plantilla con nombre vacío → 400
+POST {{baseUrl}}/api/usuarios/1/plantillas
+Content-Type: {{contentType}}
+
+{
+  "nombre": ""
+}
+
+# Respuesta esperada: 400 Bad Request
+# El nombre de la plantilla es obligatorio. (Parameter 'plantilla')
+
+
+### 8.3 Crear plantilla para usuario inexistente → 404
+POST {{baseUrl}}/api/usuarios/5/plantillas
+Content-Type: {{contentType}}
+
+{
+  "nombre": "aaa"
+}
+
+# Respuesta esperada: 404 Not Found
+# No existe un usuario con ese identificador.
+
+
+###############################################################################
+# 9. Modificar plantilla (nombre)
+# NOTA: se respeta la ruta del documento original. El parámetro idUsuario
+# no indicaba cómo se envía; se lo pasa como query string — ajustar si
+# corresponde a otra ubicación (ruta, header o cuerpo).
+###############################################################################
+
+### 9.1 Modificar nombre de plantilla → 204
+POST {{baseUrl}}/api/plantillas/5/jugadores?idUsuario=1
+Content-Type: {{contentType}}
+
+{
+  "nombre": "a"
+}
+
+# Respuesta esperada: 204 No Content (sin cuerpo)
+# Estado posterior de la plantilla:
+# {
+#   "idPlantilla": 5, "idUsuario": 1, "nombre": "a",
+#   "presupuesto": 9000000.00, "cantidadJugadores": 0,
+#   "jugadoresTitulares": [], "jugadoresSuplentes": [],
+#   "usuario": {
+#     "idUsuario": 1, "nombre": "Carlos", "apellido": "Gómez",
+#     "email": "carlos@email.com", "fechaNacimiento": "1995-05-12T00:00:00",
+#     "passwordHash": "hash_ejemplo", "idRol": 2, "roles": null
+#   }
+# }
+
+
+### 9.2 Nombre vacío → 400
+POST {{baseUrl}}/api/plantillas/5/jugadores?idUsuario=1
+Content-Type: {{contentType}}
+
+{
+  "nombre": ""
+}
+
+# Respuesta esperada: 400 Bad Request
+# El nombre de la plantilla es obligatorio. (Parameter 'plantilla')
+
+
+### 9.3 Usuario inexistente → 404
+POST {{baseUrl}}/api/plantillas/5/jugadores?idUsuario=2
+Content-Type: {{contentType}}
+
+{
+  "nombre": ""
+}
+
+# Respuesta esperada: 404 Not Found
+# No existe un usuario con ese identificador.
+
+
+### 9.4 Nombre ya en uso → 409
+POST {{baseUrl}}/api/plantillas/22/jugadores?idUsuario=1
+Content-Type: {{contentType}}
+
+{
+  "nombre": "a"
+}
+
+# Respuesta esperada: 409 Conflict
+# El nombre ya está en uso.
+
+
+###############################################################################
+# 10. Agregar / actualizar futbolista en una plantilla
+###############################################################################
+
+### 10.1 Agregar futbolista como titular → 204
+PUT {{baseUrl}}/api/plantillas/5/jugadores/3
+Content-Type: {{contentType}}
+
+{
+  "esTitular": true
+}
+
+# Respuesta esperada: 204 No Content (sin cuerpo)
+# Estado posterior de la plantilla:
+# {
+#   "idPlantilla": 5, "idUsuario": 1, "nombre": "Mi Equipo Ideal",
+#   "presupuesto": 90000000.00, "cantidadJugadores": 3,
+#   "jugadoresTitulares": [
+#     { "idJugador": 1, "idPosicion": 4, "idEquipo": 1, "nombre": "Karim",
+#       "apellido": "Benzema", "apodo": "KB9", "nacimiento": "1987-12-19T00:00:00",
+#       "cotización": 50.00, "posicion": null, "equipo": null },
+#     { "idJugador": 2, "idPosicion": 4, "idEquipo": 2, "nombre": "Robert",
+#       "apellido": "Lewandowski", "apodo": "Lewy", "nacimiento": "1988-08-21T00:00:00",
+#       "cotización": 60.00, "posicion": null, "equipo": null },
+#     { "idJugador": 3, "idPosicion": 3, "idEquipo": 1, "nombre": "Luka",
+#       "apellido": "Modric", "apodo": "Lukita", "nacimiento": "1985-09-09T00:00:00",
+#       "cotización": 40.00, "posicion": null, "equipo": null }
+#   ],
+#   "jugadoresSuplentes": [],
+#   "usuario": null
+# }
+
+
+### 10.2 Id de futbolista inválido → 400
+PUT {{baseUrl}}/api/plantillas/5/jugadores/-3
+Content-Type: {{contentType}}
+
+{
+  "esTitular": false
+}
+
+# Respuesta esperada: 400 Bad Request
+# id (Parameter 'El identificador debe ser mayor que cero.')
+
+
+### 10.3 Plantilla inexistente → 404
+PUT {{baseUrl}}/api/plantillas/10/jugadores/3
+Content-Type: {{contentType}}
+
+{
+  "esTitular": false
+}
+
+# Respuesta esperada: 404 Not Found
+# No existe la plantilla con ese identificador.

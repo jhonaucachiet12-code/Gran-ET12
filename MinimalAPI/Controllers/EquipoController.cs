@@ -6,7 +6,7 @@ using MinimalAPI.Services;
 namespace MinimalAPI.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/equipos")]
 public class EquipoController : ControllerBase
 {
     private readonly EquipoService _equipoService;

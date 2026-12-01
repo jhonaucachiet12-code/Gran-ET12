@@ -31,7 +31,7 @@ public class JugadorService
 
     public void AgregarJugador(Jugador jugador)
     {
-        
+        VerSiHayDuplicado(jugador);
         ValidarJugador(jugador);
         validarExistenciaDeEquipoPosicion(jugador.IdEquipo, jugador.IdPosicion);
         repoJugador.AgregarJugador(jugador);
@@ -123,4 +123,23 @@ public class JugadorService
             throw new KeyNotFoundException("No existe un jugador con ese identificador.");
         }
     }
+
+    private void VerSiHayDuplicado (Jugador jugador)
+    {
+        var Jugadores = repoJugador.ObtenerJugadores();
+
+        if(Jugadores.Any(j => 
+            j.Nombre == jugador.Nombre && 
+            j.Apellido == jugador.Apellido &&
+            j.Apodo == jugador.Apodo &&
+            j.Nacimiento == jugador.Nacimiento &&
+            j.Cotización == jugador.Cotización &&
+            j.IdEquipo == jugador.IdEquipo &&
+            j.IdPosicion == jugador.IdPosicion))
+        {
+            throw new InvalidOperationException("Ya existe este Futbolista");
+        }
+
+    }
+
 }

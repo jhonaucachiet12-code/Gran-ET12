@@ -82,7 +82,7 @@ public class PlantillaController : ControllerBase
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(ex.Message);
+            return BadRequest(new { error = ex.Message });
         }
         catch (KeyNotFoundException ex)
         {
@@ -213,7 +213,7 @@ public ActionResult AgregarJugadorAPlantilla(int plantillaId, AgregarJugadorPlan
         }
     }
 
-    [HttpGet("plantilla/{idPlantilla}")]
+    [HttpGet("/api/plantillas/{idPlantilla}/validez")]
     public ActionResult<Plantilla> ObtenerJugadoresDeLaPlantilla(int idPlantilla)
     {
         try
@@ -232,7 +232,7 @@ public ActionResult AgregarJugadorAPlantilla(int plantillaId, AgregarJugadorPlan
         
     }
 
-    [HttpGet("{idPlantilla}/{fecha}")]
+    [HttpGet("/api/plantillas/{idPlantilla}/puntaje/{fecha}")]
     public ActionResult<decimal> ObtenersumaDeLasPuntuacionesDeLosTitularesDeLaPlantilla(int idPlantilla, byte fecha)
     {
         try

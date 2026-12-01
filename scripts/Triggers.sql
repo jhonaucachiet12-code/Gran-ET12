@@ -21,11 +21,11 @@ FOR EACH ROW
 BEGIN
     UPDATE Plantilla
     SET presupuesto = presupuesto - (
-            SELECT cotizacion
+            SELECT cotización
             FROM Jugador
             WHERE idJugador = NEW.idJugador
-        ),
-        cantidadJugadores = cantidadJugadores + 1
+        )
+
     WHERE idPlantilla = NEW.idPlantilla;
 END $$
 

@@ -38,7 +38,7 @@ POST {{baseUrl}}/api/futbolistas
 Content-Type: {{contentType}}
 
 {
-  "idPosicion": 4,
+  "idPosicion": 5,
   "idEquipo": 1,
   "nombre": "Alan",
   "apellido": "Godoy",
@@ -66,10 +66,13 @@ POST {{baseUrl}}/api/futbolistas
 Content-Type: {{contentType}}
 
 {
-  "nombre": "Julián Álvarez",
-  "posicion": "DEL",
-  "cotizacion": 12500000,
-  "equipoId": 1
+  "idPosicion": 4,
+  "idEquipo": 1,
+  "nombre": "Alan",
+  "apellido": "Godoy",
+  "apodo": "cuca",
+  "nacimiento": "1990-01-01T00:00:00",
+  "cotización": 100000
 }
 
 
@@ -173,7 +176,7 @@ Accept: {{contentType}}
 # 7. POST /api/usuarios/{id}/plantillas -> 201, plantilla creada; 400 o 404 - no va
 # ------------------------------------------------------------------------------
 ### Crear plantilla para un usuario (esperado: 201 Created)
-POST {{baseUrl}}/api/usuarios/{{usuarioId}}/plantillas
+POST {{baseUrl}}/api/usuarios/1/plantillas
 Content-Type: {{contentType}}
 
 {
@@ -181,21 +184,19 @@ Content-Type: {{contentType}}
 }
 
 ### [Caso de error - 400 Bad Request] Datos de plantilla inválidos
-POST {{baseUrl}}/api/usuarios/{{usuarioId}}/plantillas
+POST {{baseUrl}}/api/usuarios/1/plantillas
 Content-Type: {{contentType}}
 
 {
-  "nombre": "",
-  "presupuestoMaximo": -1
+  "nombre": ""
 }
 
 ### [Caso de error - 404 Not Found] Usuario inexistente al crear plantilla
-POST {{baseUrl}}/api/usuarios/999999/plantillas
+POST {{baseUrl}}/api/usuarios/999/plantillas
 Content-Type: {{contentType}}
 
 {
-  "nombre": "Equipo Fantasma",
-  "presupuestoMaximo": 100000000
+  "nombre": "Equipo Fantasma"
 }
 
 
@@ -203,11 +204,11 @@ Content-Type: {{contentType}}
 # 8. POST /api/plantillas/{id}/jugadores -> 200, plantilla actualizada; 400, 404 o 409
 # ------------------------------------------------------------------------------
 ### Agregar o actualizar jugador en plantilla (esperado: 200 OK)
-POST {{baseUrl}}/api/plantillas/7/jugadores
+POST {{baseUrl}}/api/plantillas/6/jugadores
 Content-Type: {{contentType}}
 
 {
-  "futbolistaId": 3,
+  "futbolistaId": 4,
   "esTitular": false
 }
 
@@ -216,8 +217,8 @@ POST {{baseUrl}}/api/plantillas/{{plantillaId}}/jugadores
 Content-Type: {{contentType}}
 
 {
-  "futbolistaId": null,
-  "esTitular": "no-booleano"
+  "futbolistaId": -1,
+  "esTitular": false
 }
 
 ### [Caso de error - 404 Not Found] Plantilla o futbolista inexistente
@@ -243,7 +244,7 @@ Content-Type: {{contentType}}
 # 9. GET /api/plantillas/{id}/validez -> 200, presupuesto, composición y validación; 404
 # ------------------------------------------------------------------------------
 ### Consultar validez de plantilla (esperado: 200 OK)
-GET {{baseUrl}}/api/plantillas/{{plantillaId}}/validez
+GET {{baseUrl}}/api/plantillas/5/validez
 Accept: {{contentType}}
 
 ### [Caso de error - 404 Not Found] Plantilla inexistente
@@ -255,13 +256,13 @@ Accept: {{contentType}}
 # 10. GET /api/plantillas/{id}/puntaje/{fecha} -> 200, puntaje total de titulares; 400 o 404
 # ------------------------------------------------------------------------------
 ### Consultar puntaje total de titulares en una fecha (esperado: 200 OK)
-GET {{baseUrl}}/api/plantillas/{{plantillaId}}/puntaje/{{fecha}}
+GET {{baseUrl}}/api/plantillas/5/puntaje/3
 Accept: {{contentType}}
 
 ### [Caso de error - 400 Bad Request] Formato de fecha inválido
-GET {{baseUrl}}/api/plantillas/{{plantillaId}}/puntaje/fecha-invalida
+GET {{baseUrl}}/api/plantillas/5/puntaje/51
 Accept: {{contentType}}
 
 ### [Caso de error - 404 Not Found] Plantilla inexistente
-GET {{baseUrl}}/api/plantillas/999999/puntaje/{{fecha}}
+GET {{baseUrl}}/api/plantillas/999999/puntaje/3
 Accept: {{contentType}}

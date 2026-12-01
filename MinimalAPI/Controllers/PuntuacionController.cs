@@ -17,8 +17,8 @@ public class PuntuacionController : ControllerBase
         _puntuacionService = puntuacionService;
     }
     
-    [HttpGet]
-    [HttpGet]
+    
+    [HttpGet("nada")]
     public ActionResult<IEnumerable<Puntuacion>> ObtenerPuntuasiones()
     {
         var puntuaciones = _puntuacionService.ObtenerPuntuasiones();

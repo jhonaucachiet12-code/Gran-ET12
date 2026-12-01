@@ -219,7 +219,7 @@ public ActionResult AgregarJugadorAPlantilla(int plantillaId, AgregarJugadorPlan
         try
         {
             var plantilla = _plantillaService.ObtenerJugadoresDeLaPlantilla(idPlantilla);
-            return plantilla is not null ? Ok(plantilla) : NotFound();
+            return plantilla is not null ? Ok(true) : NotFound();
         }
         catch (ArgumentException ex)
         {
@@ -273,3 +273,7 @@ public ActionResult AgregarJugadorAPlantilla(int plantillaId, AgregarJugadorPlan
     
 }
 
+public class Dto
+{
+    public int idPlantilla{get;set;} 
+}

@@ -8,7 +8,7 @@ using MinimalAPI.Services;
 namespace MinimalAPI.Controllers;
 
 [ApiController]
-[Route("api/futbolistas")]
+[Route("api/futbolistas/")]
 public class JugadorController : ControllerBase
 {
     private readonly JugadorService _jugadorService;

@@ -42,6 +42,7 @@ public class RepoPlantilla : RepoDapper, IRepoPlantilla
 
     public IEnumerable<Plantilla> ObtenerPlantillasDelUsuario(short idUsuario)
     {
+        
         var consulta = @"SELECT P.*, U.*
                         FROM Plantilla P
                         INNER JOIN Usuario U ON P.IdUsuario = U.IdUsuario
@@ -53,6 +54,7 @@ public class RepoPlantilla : RepoDapper, IRepoPlantilla
         }, new { idUsuario = idUsuario }, 
         splitOn: "IdUsuario");
         return plantillas;
+        
     }
 
     

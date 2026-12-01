@@ -38,7 +38,7 @@ POST {{baseUrl}}/api/futbolistas
 Content-Type: {{contentType}}
 
 {
-  "idPosicion": 5,
+  "idPosicion": 4,
   "idEquipo": 1,
   "nombre": "Alan",
   "apellido": "Godoy",
@@ -72,7 +72,7 @@ Content-Type: {{contentType}}
   "apellido": "Godoy",
   "apodo": "cuca",
   "nacimiento": "1990-01-01T00:00:00",
-  "cotización": 100000
+  "cotización": 9000000
 }
 
 
@@ -155,7 +155,7 @@ POST {{baseUrl}}/api/futbolistas/{{futbolistaId}}/puntuaciones
 Content-Type: {{contentType}}
 
 {
-  "fecha": "6",
+  "fecha": 6,
   "puntos": 8.5
 }
 
@@ -164,7 +164,7 @@ Content-Type: {{contentType}}
 # 6. GET /api/usuarios/{id}/plantillas -> 200, lista de plantillas; 404 si no existe
 # ------------------------------------------------------------------------------
 ### Listar plantillas de un usuario (esperado: 200 OK)
-GET {{baseUrl}}/api/usuarios/{{usuarioId}}/plantillas
+GET {{baseUrl}}/api/usuarios/1/plantillas
 Accept: {{contentType}}
 
 ### [Caso de error - 404 Not Found] Usuario inexistente
@@ -226,12 +226,12 @@ POST {{baseUrl}}/api/plantillas/999999/jugadores
 Content-Type: {{contentType}}
 
 {
-  "futbolistaId": 99,
+  "futbolistaId": 1,
   "esTitular": true
 }
 
 ### [Caso de error - 409 Conflict] Sin presupuesto, cupo lleno o jugador ya en plantilla
-POST {{baseUrl}}/api/plantillas/{{plantillaId}}/jugadores
+POST {{baseUrl}}/api/plantillas/5/jugadores
 Content-Type: {{contentType}}
 
 {

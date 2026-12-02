@@ -41,21 +41,46 @@ public class RepoPlantilla : RepoDapper, IRepoPlantilla
     }
 
     public IEnumerable<Plantilla> ObtenerPlantillasDelUsuario(short idUsuario)
+{
+    var consulta = @"
+        SELECT PL.*
+        FROM Plantilla PL
+        WHERE PL.idUsuario = @idUsuario;
+
+        SELECT J.*, P.nombre AS PosicionNombre, E.nombre AS EquipoNombre, PJ.idPlantilla
+        FROM Jugador J
+        INNER JOIN Posicion P ON J.idPosicion = P.idPosicion
+        INNER JOIN Equipo E ON J.idEquipo = E.idEquipo
+        INNER JOIN PlantillaJugadores PJ ON J.idJugador = PJ.idJugador
+        INNER JOIN Plantilla PL ON PJ.idPlantilla = PL.idPlantilla
+        WHERE PL.idUsuario = @idUsuario AND PJ.titulares = TRUE;
+
+        SELECT J.*, P.nombre AS PosicionNombre, E.nombre AS EquipoNombre, PJ.idPlantilla
+        FROM Jugador J
+        INNER JOIN Posicion P ON J.idPosicion = P.idPosicion
+        INNER JOIN Equipo E ON J.idEquipo = E.idEquipo
+        INNER JOIN PlantillaJugadores PJ ON J.idJugador = PJ.idJugador
+        INNER JOIN Plantilla PL ON PJ.idPlantilla = PL.idPlantilla
+        WHERE PL.idUsuario = @idUsuario AND PJ.titulares = FALSE;";
+
+    using (var multi = _conexion.QueryMultiple(consulta, new { idUsuario  }))
     {
+        var plantillas = multi.Read<Plantilla>().ToList();
+        //Aca, vas a tener que tener un mecanismo, para meterle a titulares, solo si pertenece al idPlantilla
+        // filtrar titulares y suplentes por idplantillas
         
-        var consulta = @"SELECT P.*, U.*
-                        FROM Plantilla P
-                        INNER JOIN Usuario U ON P.IdUsuario = U.IdUsuario
-                        WHERE P.IdUsuario = @idUsuario";
-        var plantillas = _conexion.Query<Plantilla, Usuario, Plantilla>(consulta, (plantilla, usuario) =>
+        var titulares  = multi.Read<Jugador>();
+        var suplentes  = multi.Read<Jugador>();
+
+        foreach (var pl in plantillas)
         {
-            plantilla.usuario = usuario;
-            return plantilla;
-        }, new { idUsuario = idUsuario }, 
-        splitOn: "IdUsuario");
+            pl.JugadoresTitulares = titulares.ToList();
+            pl.JugadoresSuplentes = suplentes.ToList();
+        }
+
         return plantillas;
-        
     }
+}
 
     
     public void AgregarPlantilla(Plantilla plantilla)

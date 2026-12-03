@@ -214,12 +214,31 @@ public ActionResult AgregarJugadorAPlantilla(int plantillaId, AgregarJugadorPlan
     }
 
     [HttpGet("/api/plantillas/{idPlantilla}/validez")]
-    public ActionResult<Plantilla> ObtenerJugadoresDeLaPlantilla(int idPlantilla)
+    public ActionResult<Plantilla> validarPlantillaPlantilla(int idPlantilla)
     {
         try
         {
             var plantilla = _plantillaService.ObtenerJugadoresDeLaPlantilla(idPlantilla);
             return plantilla is not null ? Ok(true) : NotFound();
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        
+    }
+
+    [HttpGet("/api/plantillas/{idPlantilla}")]
+    public ActionResult<Plantilla> ObtenerJugadoresDeLaPlantilla(int idPlantilla)
+    {
+        try
+        {
+            var plantilla = _plantillaService.ObtenerJugadoresDeLaPlantilla(idPlantilla);
+            return plantilla is not null ? Ok(plantilla) : NotFound();
         }
         catch (ArgumentException ex)
         {

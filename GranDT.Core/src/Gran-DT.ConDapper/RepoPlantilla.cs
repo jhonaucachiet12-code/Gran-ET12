@@ -85,20 +85,23 @@ public class RepoPlantilla : RepoDapper, IRepoPlantilla
 
             foreach (var pl in plantillas)
             {
-                pl.JugadoresTitulares = jugadores
-                    .Where(x => x.IdPlantilla == pl.IdPlantilla && x.Titular)
-                    .Select(x => x.Jugador).ToList();
+                pl.JugadoresTitulares = JugadoresDe(jugadores, pl, true);
 
-                pl.JugadoresSuplentes = jugadores
-                    .Where(x => x.IdPlantilla == pl.IdPlantilla && !x.Titular)
-                    .Select(x => x.Jugador).ToList();
+                pl.JugadoresSuplentes = JugadoresDe(jugadores, pl, esTitular: false);
             }
 
             return plantillas;
         }
     }
 
-    
+    private static List<Jugador> JugadoresDe(List<(int IdPlantilla, bool Titular, Jugador Jugador)> jugadores,
+                                                    Plantilla pl, bool esTitular)
+        => jugadores
+            .Where(x => x.IdPlantilla == pl.IdPlantilla
+                && x.Titular == esTitular)
+            .Select(x => x.Jugador)
+            .ToList();
+
     public void AgregarPlantilla(Plantilla plantilla)
     {
         var parametros = new DynamicParameters();
@@ -214,6 +217,7 @@ public class RepoPlantilla : RepoDapper, IRepoPlantilla
                         WHERE p.idPlantilla = @idPlantilla  ;";
         return _conexion.ExecuteScalar<decimal>(consulta,new{idPlantilla});
     }
+
   
 }
 //dotnet build GranDT.Core/GranDT.Core.csproj
